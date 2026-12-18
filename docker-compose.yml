@@ -1,0 +1,75 @@
+name: smartenergy
+
+services:
+  mongodb:
+    image: mongo:8.0
+    container_name: smartenergy-mongodb
+    restart: unless-stopped
+    mem_limit: 1g
+    command: ["mongod", "--wiredTigerCacheSizeGB", "0.25"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - smartenergy-network
+
+  cassandra:
+    image: cassandra:5.0
+    container_name: smartenergy-cassandra
+    restart: unless-stopped
+    mem_limit: 3g
+    environment:
+      CASSANDRA_CLUSTER_NAME: SmartEnergyCluster
+      MAX_HEAP_SIZE: "1024M"
+    ports:
+      - "127.0.0.1:9042:9042"
+    volumes:
+      - cassandra_data:/var/lib/cassandra
+    networks:
+      - smartenergy-network
+
+  neo4j:
+    image: neo4j:5.26-community
+    container_name: smartenergy-neo4j
+    restart: unless-stopped
+    mem_limit: 2g
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD}
+      NEO4J_server_memory_heap_initial__size: "512M"
+      NEO4J_server_memory_heap_max__size: "512M"
+      NEO4J_server_memory_pagecache_size: "512M"
+    ports:
+      - "127.0.0.1:7474:7474"
+      - "127.0.0.1:7687:7687"
+    volumes:
+      - neo4j_data:/data
+    networks:
+      - smartenergy-network
+  mqtt:
+    image: eclipse-mosquitto:2.0
+    container_name: smartenergy-mqtt
+    restart: unless-stopped
+    mem_limit: 256m
+    ports:
+      - "127.0.0.1:1883:1883"
+    volumes:
+      - ./mqtt/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mqtt_data:/mosquitto/data
+    networks:
+      - smartenergy-network
+
+volumes:
+  mongodb_data:
+    name: smartenergy_mongodb_data_v2
+  cassandra_data:
+  neo4j_data:
+    name: smartenergy_neo4j_data_v2
+  mqtt_data:
+
+networks:
+  smartenergy-network:
+    driver: bridge
