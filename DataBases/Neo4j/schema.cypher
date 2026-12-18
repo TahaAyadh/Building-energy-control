@@ -1,0 +1,14 @@
+CREATE CONSTRAINT building_id_unique IF NOT EXISTS
+FOR (b:Building) REQUIRE b.id IS UNIQUE;
+
+CREATE CONSTRAINT floor_id_unique IF NOT EXISTS
+FOR (f:Floor) REQUIRE f.id IS UNIQUE;
+
+CREATE CONSTRAINT room_id_unique IF NOT EXISTS
+FOR (r:Room) REQUIRE r.id IS UNIQUE;
+
+CREATE CONSTRAINT device_id_unique IF NOT EXISTS
+FOR (d:Device) REQUIRE d.id IS UNIQUE;
+
+CREATE CONSTRAINT sensor_id_unique IF NOT EXISTS
+FOR (s:Sensor) REQUIRE s.id IS UNIQUE;
