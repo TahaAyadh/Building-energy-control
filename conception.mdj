@@ -729,7 +729,7 @@
 									"parentStyle": true,
 									"left": 96,
 									"top": 421,
-									"width": 183.8798828125,
+									"width": 189.65625,
 									"height": 13,
 									"text": "Sensor"
 								},
@@ -756,7 +756,7 @@
 											"parentStyle": true,
 											"left": 101,
 											"top": 444,
-											"width": 173.8798828125,
+											"width": 179.65625,
 											"height": 13
 										},
 										{
@@ -772,7 +772,7 @@
 											"parentStyle": true,
 											"left": 101,
 											"top": 459,
-											"width": 173.8798828125,
+											"width": 179.65625,
 											"height": 13
 										},
 										{
@@ -788,7 +788,39 @@
 											"parentStyle": true,
 											"left": 101,
 											"top": 474,
-											"width": 173.8798828125,
+											"width": 179.65625,
+											"height": 13
+										},
+										{
+											"_type": "ERDColumnView",
+											"_id": "AAAAAAGiiYH1+W2S4zM=",
+											"_parent": {
+												"$ref": "AAAAAAGieZ5L6QEZXuk="
+											},
+											"model": {
+												"$ref": "AAAAAAGiiYH1+G2PnPc="
+											},
+											"font": "Arial;13;0",
+											"parentStyle": true,
+											"left": 101,
+											"top": 489,
+											"width": 179.65625,
+											"height": 13
+										},
+										{
+											"_type": "ERDColumnView",
+											"_id": "AAAAAAGiiYJP522aHVg=",
+											"_parent": {
+												"$ref": "AAAAAAGieZ5L6QEZXuk="
+											},
+											"model": {
+												"$ref": "AAAAAAGiiYJP5m2X7I0="
+											},
+											"font": "Arial;13;0",
+											"parentStyle": true,
+											"left": 101,
+											"top": 504,
+											"width": 179.65625,
 											"height": 13
 										}
 									],
@@ -796,15 +828,15 @@
 									"parentStyle": true,
 									"left": 96,
 									"top": 439,
-									"width": 183.8798828125,
-									"height": 53
+									"width": 189.65625,
+									"height": 83
 								}
 							],
 							"font": "Arial;13;0",
 							"parentStyle": false,
 							"left": 96,
 							"top": 416,
-							"width": 183.8798828125,
+							"width": 189.65625,
 							"height": 136,
 							"nameLabel": {
 								"$ref": "AAAAAAGieZ5L6QEY278="
@@ -1053,7 +1085,7 @@
 									"visible": false,
 									"font": "Arial;13;0",
 									"parentStyle": false,
-									"left": 396,
+									"left": 399,
 									"top": 411,
 									"height": 13,
 									"alpha": 1.5707963267948966,
@@ -1071,7 +1103,7 @@
 									},
 									"font": "Arial;13;0",
 									"parentStyle": false,
-									"left": 305,
+									"left": 311,
 									"top": 411,
 									"height": 13,
 									"alpha": 0.5235987755982988,
@@ -1108,7 +1140,7 @@
 								"$ref": "AAAAAAGieZ5L6QEXRA8="
 							},
 							"lineStyle": 2,
-							"points": "280:432;512:432",
+							"points": "286:432;512:432",
 							"nameLabel": {
 								"$ref": "AAAAAAGieaOayQHiYBE="
 							},
@@ -1704,6 +1736,26 @@
 							},
 							"name": "Status",
 							"type": "BOOLEAN",
+							"length": 0
+						},
+						{
+							"_type": "ERDColumn",
+							"_id": "AAAAAAGiiYH1+G2PnPc=",
+							"_parent": {
+								"$ref": "AAAAAAGieZ5L6QEVzgg="
+							},
+							"name": "Mac_Adress",
+							"type": "STRING",
+							"length": 0
+						},
+						{
+							"_type": "ERDColumn",
+							"_id": "AAAAAAGiiYJP5m2X7I0=",
+							"_parent": {
+								"$ref": "AAAAAAGieZ5L6QEVzgg="
+							},
+							"name": "Mqtt_prefix",
+							"type": "STRING",
 							"length": 0
 						}
 					]
