@@ -1453,6 +1453,7 @@
 								"$ref": "AAAAAAGieYCoGwA3STY="
 							},
 							"name": "Policy_Status",
+							"type": "BOOLEAN",
 							"length": 0
 						}
 					]
