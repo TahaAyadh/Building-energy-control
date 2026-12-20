@@ -44,6 +44,26 @@ class Sensor_Graph:
 
         return records[0]["device_id"]
 
+    def find_assigned_sensor(
+        self, device_id: str
+    ) -> str | None:
+
+        records = self._execute("""
+            MATCH (s:Sensor)-[:MONITORS]->
+                  (d:Device {id: $device_id})
+            RETURN s.id AS sensor_id
+        """, device_id=device_id)
+
+        if not records:
+            return None
+
+        if len(records) > 1:
+            raise RuntimeError(
+                "Device is monitored by multiple sensors"
+            )
+
+        return records[0]["sensor_id"]
+
     def assign(
         self, sensor_id: str, device_id: str
     ) -> bool:

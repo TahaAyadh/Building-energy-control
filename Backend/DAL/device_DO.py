@@ -44,3 +44,16 @@ class Device_DO(base_DO[Device]):
         )
 
         return result.matched_count == 1
+    def update_configuration(self, device: Device) -> bool:
+
+        result = self.collection.update_one(
+            {"_id": device.id},
+            {
+                "$set": {
+                    "name": device.name,
+                    "rated_power_w": device.rated_power_w,
+                    "grade": device.grade
+                }
+            }
+        )
+        return result.matched_count == 1

@@ -1,5 +1,9 @@
 const target = db.getSiblingDB("smartenergy");
 
+function checkResult(result) {
+    if (!result.ok) throw new Error(result.errmsg || "MongoDB command failed");
+}
+
 const schemas = {
     buildings: {
         required: ["_id", "address"],
@@ -115,10 +119,10 @@ for (const [name, schema] of Object.entries(schemas)) {
         target.createCollection(name, options);
         print("Created: " + name);
     } else {
-        target.runCommand({
+        checkResult(target.runCommand({
             collMod: name,
             ...options
-        });
+        }));
         print("Updated: " + name);
     }
 }
@@ -142,7 +146,18 @@ target.control_policies.createIndex(
 
 target.sensors.createIndex(
     { mqtt_prefix: 1 },
-    { unique: true, name: "mqtt_prefix_1" }
+    {
+        unique: true,
+        name: "mqtt_prefix_unique_string",
+        partialFilterExpression: { mqtt_prefix: { $type: "string" } }
+    }
 );
+
+// Keep uniqueness enforced throughout the migration.
+const legacy = target.sensors.getIndexes().find(i => i.name === "mqtt_prefix_1");
+if (legacy && legacy.unique && !legacy.partialFilterExpression &&
+    Object.keys(legacy.key).length === 1 && legacy.key.mqtt_prefix === 1) {
+    checkResult(target.sensors.dropIndex(legacy.name));
+}
 
 print("MongoDB initialization completed successfully.");

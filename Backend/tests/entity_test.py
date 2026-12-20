@@ -8,9 +8,7 @@ from pymongo.errors import DuplicateKeyError
 
 from config.settings import get_env
 
-from connection.mongodb import create_mongo_client
 from connection.cassandra import create_cassandra_cluster
-from connection.neo4j import create_neo4j_driver
 
 from models.building import Building
 from models.floor import Floor
@@ -28,67 +26,6 @@ from DAL.sensor_DO import Sensor_DO
 from DAL.control_DO import Control_DO
 from DAL.measure_DO import Measure_DO
 
-from DAL.Graphs.sensor_graph import Sensor_Graph
-from DAL.Graphs.structure_graph import Structure_Graph
-
-
-@pytest.fixture(scope="module")
-def mongo_database():
-
-    with create_mongo_client() as client:
-
-        source = client[get_env("MONGO_DATABASE")]
-        test_name = f"smartenergy_test_{uuid4().hex}"
-        database = client[test_name]
-
-        collections = [
-            "buildings",
-            "floors",
-            "rooms",
-            "devices",
-            "sensors",
-            "control_policies"
-        ]
-
-        try:
-            for name in collections:
-
-                assert name in source.list_collection_names()
-
-                options = source[name].options()
-
-                validation = {
-                    key: options[key]
-                    for key in [
-                        "validator",
-                        "validationLevel",
-                        "validationAction"
-                    ]
-                    if key in options
-                }
-
-                database.create_collection(
-                    name,
-                    **validation
-                )
-
-                for index_name, index in (
-                    source[name].index_information().items()
-                ):
-
-                    if index_name == "_id_":
-                        continue
-
-                    database[name].create_index(
-                        index["key"],
-                        name=index_name,
-                        unique=index.get("unique", False)
-                    )
-
-            yield database
-
-        finally:
-            client.drop_database(test_name)
 
 
 @pytest.mark.parametrize(
@@ -346,58 +283,6 @@ def test_measurement_dal():
         cluster.shutdown()
 
 
-@pytest.fixture
-def graph_context():
-
-    suffix = uuid4().hex
-    database = get_env("NEO4J_DATABASE")
-
-    ids = {
-        key: f"TEST_{key}_{suffix}"
-        for key in [
-            "B1", "B2",
-            "F1", "F2",
-            "R1", "R2",
-            "D1", "D2",
-            "S1", "S2"
-        ]
-    }
-
-    with create_neo4j_driver() as driver:
-
-        try:
-
-            structure = Structure_Graph(
-                driver,
-                database
-            )
-
-            sensors = Sensor_Graph(
-                driver,
-                database
-            )
-
-            yield structure, sensors, ids
-
-        finally:
-
-            driver.execute_query("""
-                MATCH (n)
-                WHERE n.id IN $ids
-                AND (
-                    n:Building OR
-                    n:Floor OR
-                    n:Room OR
-                    n:Device OR
-                    n:Sensor
-                )
-                DETACH DELETE n
-            """,
-                ids=list(ids.values()),
-                database_=database
-            )
-
-
 def build_test_structure(structure, ids):
 
     assert structure.create_building_node(ids["B1"]) == ids["B1"]
@@ -573,3 +458,18 @@ def test_concurrent_sensor_assignment(graph_context):
 
     assert results.count(True) == 1
     assert results.count(False) == 1
+
+def test_optional_sensor_prefix(mongo_database):
+    sensors = Sensor_DO(mongo_database)
+    for _ in range(2):
+        sensors.insert(Sensor(id=uuid4().hex, ip_address=None, status=False))
+
+    prefix = uuid4().hex
+    def insert_sensor():
+        sensors.insert(Sensor(
+            id=uuid4().hex, ip_address=None, status=False, mqtt_prefix=prefix
+        ))
+
+    insert_sensor()
+    with pytest.raises(DuplicateKeyError):
+        insert_sensor()

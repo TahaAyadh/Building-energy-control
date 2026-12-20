@@ -6,6 +6,7 @@ from pydantic import (
     ConfigDict,
     AwareDatetime,
     StrictFloat,
+    Field,
     field_validator,
     model_validator
 )
@@ -21,13 +22,14 @@ class Measure(BaseModel):
     time: AwareDatetime
     measure_id: UUID
     power_w: StrictFloat
-    voltage_v: StrictFloat
-    current_a: StrictFloat
+    voltage_v: StrictFloat = Field(ge=0)
+    current_a: StrictFloat = Field(ge=0)
 
     @field_validator("time")
     @classmethod
     def normalize_timestamp(cls, value):
-        return value.astimezone(timezone.utc)
+        utc = value.astimezone(timezone.utc)
+        return utc.replace(microsecond=utc.microsecond // 1000 * 1000)
 
     @model_validator(mode="after")
     def validate_day(self):

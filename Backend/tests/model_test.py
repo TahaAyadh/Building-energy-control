@@ -5,7 +5,7 @@ import pytest
 from pydantic import ValidationError
 
 from models.sensor import Sensor
-from models.measures import Measurement
+from models.measures import Measure
 
 
 def test_valid_sensor():
@@ -31,7 +31,7 @@ def test_invalid_sensor_status():
 
 
 def test_valid_measurement():
-    measurement = Measurement(
+    measurement = Measure(
         sensor_id="S001",
         day=date(2026, 12, 19),
         time=datetime(
@@ -50,7 +50,7 @@ def test_valid_measurement():
 
 def test_invalid_measurement_day():
     with pytest.raises(ValidationError):
-        Measurement(
+        Measure(
             sensor_id="S001",
             day=date(2026, 12, 18),
             time=datetime(

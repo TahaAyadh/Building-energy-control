@@ -1,3 +1,4 @@
+from collections.abc import Iterator
 from datetime import date, datetime, timezone
 from cassandra.cluster import Session
 from models.measures import Measure
@@ -80,12 +81,23 @@ class Measure_DO:
         end: datetime
     ) -> list[Measure]:
 
+        return list(self.iter_between(sensor_id, day, start, end))
+
+    def iter_between(
+        self,
+        sensor_id: str,
+        day: date,
+        start: datetime,
+        end: datetime
+    ) -> Iterator[Measure]:
+
         rows = self.session.execute(
             self.find_between_query,
             (sensor_id, day, start, end)
         )
 
-        return [self._to_model(row) for row in rows]
+        for row in rows:
+            yield self._to_model(row)
 
     @staticmethod
     def _to_model(row) -> Measure:
